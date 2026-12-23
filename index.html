@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>선물 쿠지 - 크리스마스 에디션 (一番くじ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kuji: {
+              orange: '#FF6B00',
+              orangeDeep: '#E04D00',
+              gold: '#F59E0B',
+              pine: '#14532D',
+              red: '#DC2626'
+            }
+          },
+          fontFamily: {
+            sans: ['Noto Sans KR', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Outfit', 'Noto Sans KR', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 45%, #FFF1E6 100%);
+      color: #1F2937;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Static Candy-Cane Border Trim */
+    .top-stripe {
+      height: 5px;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        #DC2626 0px, #DC2626 14px,
+        #FFFFFF 14px, #FFFFFF 22px,
+        #15803D 22px, #15803D 36px,
+        #F59E0B 36px, #F59E0B 42px
+      );
+    }
+
+    .candy-cane-trim {
+      height: 7px;
+      flex-shrink: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        #DC2626 0px, #DC2626 12px,
+        #FFFFFF 12px, #FFFFFF 20px,
+        #FF6B00 20px, #FF6B00 28px,
+        #FFFFFF 28px, #FFFFFF 36px
+      );
+      border-bottom: 1.5px solid #FDE68A;
+    }
+
+    /* Static Board Surface */
+    .board-surface {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 107, 0, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.04) 0%, transparent 42%),
+        #FFFDFB;
+    }
+
+    /* Strict 8x6 Horizontal Grid filling full iPad Landscape height */
+    #ticketBoardGrid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Unopened Horizontal Orange Kuji Ticket */
+    .ticket-stub-h {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: linear-gradient(135deg, #FF9436 0%, #FF6B00 56%, #E04D00 100%);
+      border-radius: 10px;
+      border: 2px solid #FDE68A;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #B83A00, 0 5px 12px rgba(255, 107, 0, 0.2);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ticket-stub-h:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #B83A00, 0 8px 18px rgba(255, 107, 0, 0.3);
+    }
+
+    .ticket-stub-h:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    /* Perforated left white stub */
+    .ticket-left-stub {
+      width: 26%;
+      min-width: 26px;
+      background: #FFFFFF;
+      border-right: 1.5px dashed rgba(224, 77, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Opened Ticket Card */
+    .ticket-opened-h {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: linear-gradient(145deg, #334155 0%, #1E293B 100%);
+      border-radius: 10px;
+      border: 2px solid #475569;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 6px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    .ticket-opened-h:active {
+      transform: scale(0.985);
+    }
+
+    /* Subtle static snowflake watermark */
+    .snowflake-wm {
+      position: absolute;
+      right: 4px;
+      bottom: 2px;
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    /* Red ribbon corner */
+    .ribbon-corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(225deg, #DC2626 48%, transparent 50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Bottom barcode strip */
+    .mini-barcode {
+      height: 7px;
+      width: 78%;
+      border-radius: 1px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1F2937 0px, #1F2937 1.5px,
+        transparent 1.5px, transparent 3px,
+        #1F2937 3px, #1F2937 4px,
+        transparent 4px, transparent 6px
+      );
+      opacity: 0.72;
+    }
+
+    /* Gold button */
+    .btn-gold {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      color: #451A03;
+      border: 2px solid #FEF08A;
+      box-shadow: 0 3px 0 #B45309, 0 6px 14px rgba(245, 158, 11, 0.35);
+    }
+    .btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #B45309;
+    }
+
+    /* Collapsible Bottom Prize Status Drawer */
+    .bottom-drawer {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 2px solid #FCD34D;
+      box-shadow: 0 -6px 24px rgba(255, 107, 0, 0.14);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transition: max-height 0.25s ease;
+    }
+
+    .drawer-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.26s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    .bottom-drawer.is-open .drawer-body {
+      max-height: 36dvh;
+      overflow-y: auto;
+      opacity: 1;
+    }
+
+    /* Confetti Canvas (triggered ONLY when a ticket is opened) */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 160;
+    }
+
+    /* Zoomed Single-Ticket Reveal Modal */
+    #revealModal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .zoom-ticket-stage {
+      position: relative;
+      width: min(92vw, 720px);
+      aspect-ratio: 16 / 8.2;
+      max-height: 56dvh;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid #FDE68A;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #FFFFFF;
+      touch-action: none;
+    }
+
+    /* Inner Prize Layer with Soft Mosaic/Blur while peeling under 50% */
+    .reveal-prize-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      filter: blur(8px);
+      -webkit-filter: blur(8px);
+      transition: filter 0.35s ease, -webkit-filter 0.35s ease;
+    }
+
+    .reveal-prize-layer.is-clear {
+      filter: blur(0px) !important;
+      -webkit-filter: blur(0px) !important;
+    }
+
+    /* Orange Cover Layer to slide/peel away */
+    .zoom-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(135deg, #FF9436 0%, #FF6B00 52%, #DC4A00 100%);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.28s ease, opacity 0.28s ease, clip-path 0.28s ease, -webkit-clip-path 0.28s ease;
+    }
+
+    .zoom-cover.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .zoom-cover.is-peeled {
+      opacity: 0 !important;
+      transform: translateX(108%) !important;
+      clip-path: inset(0 0 0 100%) !important;
+      -webkit-clip-path: inset(0 0 0 100%) !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .reveal-prize-layer.is-clear {
+      filter: blur(0px);
+    }
+
+    /* Orange Cover Layer to slide/peel away */
+    .zoom-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(135deg, #FF9436 0%, #FF6B00 52%, #DC4A00 100%);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.28s ease, opacity 0.28s ease, clip-path 0.28s ease;
+    }
+
+    .zoom-cover.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .zoom-cover.is-peeled {
+      opacity: 0;
+      transform: translateX(108%);
+      pointer-events: none;
+    }
+
+    /* Interactive Bottom Drag Track */
+    .drag-track {
+      position: relative;
+      width: min(92vw, 720px);
+      height: 56px;
+      border-radius: 9999px;
+      background: #1E293B;
+      border: 2px solid #FDE68A;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .drag-track.is-peeled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .drag-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #F59E0B 0%, #FF6B00 100%);
+      transition: width 0.24s ease;
+      pointer-events: none;
+    }
+
+    .drag-fill.is-dragging {
+      transition: none;
+    }
+
+    .drag-handle {
+      position: absolute;
+      left: 5px;
+      top: 50%;
+      transform: translate(0px, -50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 100%);
+      border: 2px solid #FFFFFF;
+      color: #7C2D12;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.24s ease, opacity 0.2s ease;
+      z-index: 3;
+    }
+
+    .drag-handle.is-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    /* Admin Modal */
+    #adminModal {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Static In-Page Message Box (No alert/confirm) */
+    #confirmModal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    @media (max-width: 720px) {
+      #ticketBoardGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(12, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- One-time Confetti Canvas (fires only on prize reveal) -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[200] hidden pointer-events-none">
+    <div id="toastText" class="px-5 py-2 rounded-full bg-white text-gray-900 border-2 border-amber-300 shadow-xl font-black text-xs sm:text-sm"></div>
+  </div>
+
+  <!-- Static Top Candy-Cane Accent Stripe -->
+  <div class="top-stripe"></div>
+
+  <!-- ==================== COMPACT STATIC HEADER ==================== -->
+  <header class="shrink-0 relative z-30 bg-white border-b border-orange-100 shadow-sm">
+    <div class="w-full px-3 sm:px-5 h-[52px] flex items-center justify-between gap-2 relative z-10">
+      <!-- Left: Official Black-Diamond Ichiban Kuji Logo wearing static mini Santa hat -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="shrink-0 flex items-center" aria-label="一番くじ ichibankuji 공식 다이아몬드 로고">
+          <svg width="42" height="42" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+            <rect x="44" y="44" width="112" height="112" rx="10" transform="rotate(45 100 100)" fill="#22191D" />
+            <polygon points="36,108 164,108 144,132 56,132" fill="#FFFFFF" />
+            <polygon points="56,132 144,132 100,174" fill="#FFFFFF" />
+            <text x="100" y="125.5" text-anchor="middle" fill="#22191D" font-family="'Outfit', 'Noto Sans KR', sans-serif" font-weight="900" font-size="14.5" letter-spacing="1.8">ichibankuji</text>
+            <path d="M58 134 C82 142, 100 143, 121 140 C114 150, 111 160, 114 166 C94 158, 72 147, 58 134 Z" fill="#DC2626" stroke="#22191D" stroke-width="4" stroke-linejoin="round" />
+            <path d="M114 166 C126 164, 138 152, 144 134" fill="none" stroke="#22191D" stroke-width="4" stroke-linecap="round" />
+            <rect x="20" y="66" width="160" height="40" rx="6" fill="#22191D" />
+            <text x="100" y="96" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="32" letter-spacing="2">一番くじ</text>
+            <!-- Static Mini Santa Hat -->
+            <g transform="translate(88, -8) rotate(14)">
+              <path d="M10 46 C18 8, 56 2, 76 28 C60 28, 50 38, 46 46 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2" />
+              <rect x="6" y="42" width="44" height="12" rx="6" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+              <circle cx="77" cy="29" r="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 id="headerTitle" class="text-base sm:text-lg font-black tracking-tight text-gray-900 truncate">선물 쿠지</h1>
+          <span class="hidden sm:inline-block text-[11px] font-black tracking-wider text-kuji-orange uppercase">GIFT KUJI</span>
+          <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] sm:text-[10px] font-black tracking-wide shrink-0">
+            🎅 CHRISTMAS
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Remaining Counter + Yellow Random Draw + Admin Gear -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-kuji-orangeDeep font-black text-xs flex items-center gap-1.5">
+          <span>남은 쿠지</span>
+          <span class="font-display tracking-wide"><span id="remCountHeader">48</span> / <span id="totCountHeader">48</span></span>
+        </div>
+
+        <button id="randomDrawBtn" type="button" onclick="handleRandomDraw()" class="btn-gold px-4 py-1.5 rounded-full font-black text-xs sm:text-sm flex items-center gap-1 disabled:opacity-45 disabled:cursor-not-allowed">
+          <span>🎁</span>
+          <span>랜덤 뽑기</span>
+        </button>
+
+        <button id="adminOpenBtn" type="button" onclick="openAdminModal()" class="w-9 h-9 rounded-xl bg-orange-50 hover:bg-orange-100 active:scale-95 text-kuji-orangeDeep border border-orange-200 text-base flex items-center justify-center transition" aria-label="관리자 설정">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <!-- 100% Static Pine Garland with Holly Berries & Non-Blinking Fairy Lights -->
+    <div class="w-full overflow-hidden pointer-events-none select-none absolute left-0 right-0 -bottom-[14px] z-20" aria-hidden="true">
+      <svg viewBox="0 0 1200 28" preserveAspectRatio="none" class="w-full h-[15px]">
+        <path d="M0 2 Q150 22 300 4 Q450 22 600 4 Q750 22 900 4 Q1050 22 1200 2 L1200 0 L0 0 Z" fill="#14532D" />
+        <path d="M0 2 Q150 18 300 3 Q450 18 600 3 Q750 18 900 3 Q1050 18 1200 2" stroke="#15803D" stroke-width="4" stroke-dasharray="14 6" fill="none" />
+        <circle cx="80" cy="12" r="4" fill="#F59E0B" />
+        <circle cx="150" cy="17" r="4" fill="#DC2626" />
+        <circle cx="220" cy="12" r="4" fill="#22C55E" />
+        <circle cx="380" cy="12" r="4" fill="#FDE047" />
+        <circle cx="450" cy="17" r="4" fill="#DC2626" />
+        <circle cx="520" cy="12" r="4" fill="#22C55E" />
+        <circle cx="680" cy="12" r="4" fill="#F59E0B" />
+        <circle cx="750" cy="17" r="4" fill="#DC2626" />
+        <circle cx="820" cy="12" r="4" fill="#22C55E" />
+        <circle cx="980" cy="12" r="4" fill="#FDE047" />
+        <circle cx="1050" cy="17" r="4" fill="#DC2626" />
+        <circle cx="1120" cy="12" r="4" fill="#22C55E" />
+      </svg>
+    </div>
+  </header>
+
+  <!-- ==================== FULL-VIEWPORT 8x6 TICKET BOARD ==================== -->
+  <main class="flex-1 min-h-0 w-full px-2.5 sm:px-3.5 pt-4 pb-2 flex flex-col overflow-hidden">
+    <div class="relative flex-1 min-w-0 min-h-0 board-surface rounded-2xl border-2 border-amber-300 shadow-lg flex flex-col overflow-hidden">
+      <div class="candy-cane-trim"></div>
+
+      <!-- Static Corner Christmas Accents (Holly Berry left, Gold Star right) -->
+      <div class="absolute top-2 left-2 text-sm pointer-events-none select-none z-10 opacity-90" aria-hidden="true">🎄</div>
+      <div class="absolute top-2 right-2 text-sm pointer-events-none select-none z-10 opacity-90" aria-hidden="true">⭐</div>
+
+      <!-- 48-Ticket 8x6 Grid -->
+      <div id="ticketBoardGrid" class="flex-1 min-h-0 p-2 sm:p-2.5"></div>
+    </div>
+  </main>
+
+  <!-- ==================== COLLAPSIBLE BOTTOM PRIZE STATUS DRAWER ==================== -->
+  <section id="bottomDrawer" class="bottom-drawer" aria-label="경품 현황 서랍">
+    <button id="drawerToggleBtn" type="button" onclick="toggleDrawer()" class="w-full px-4 py-2 bg-orange-50/90 hover:bg-orange-100/80 flex items-center justify-between gap-2 text-xs sm:text-sm font-black text-gray-900 transition">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-kuji-orangeDeep">🎁</span>
+        <span id="drawerToggleLabel">경품 현황 보기</span>
+        <span id="drawerToggleArrow" class="text-kuji-orangeDeep text-xs">▲</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-gray-600 shrink-0">
+        <span class="hidden sm:inline">👑 <span id="drawerLastOneName" class="text-amber-700 font-black">로맨틱 풀패키지</span> (<span id="drawerLastOneStatus">대기 중</span>)</span>
+        <span>뽑은 경품 <strong id="drawerCollectedCount" class="text-kuji-orangeDeep font-display">0</strong>개</span>
+      </div>
+    </button>
+
+    <div class="drawer-body px-3 sm:px-5 pb-3 pt-2 border-t border-amber-200 bg-white">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+        <!-- Remaining Prize Counts -->
+        <div class="md:col-span-8">
+          <div class="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1.5">등급별 남은 수량</div>
+          <div id="prizeStatusGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- Draw History -->
+        <div class="md:col-span-4 bg-orange-50/40 rounded-xl border border-orange-200 p-2.5">
+          <div class="text-[11px] font-black text-gray-700 mb-1.5 flex items-center justify-between">
+            <span>📜 뽑기 기록</span>
+            <span class="text-kuji-orangeDeep"><span id="historyCount">0</span>건</span>
+          </div>
+          <div id="historyList" class="space-y-1.5 text-[11px] max-h-[140px] overflow-y-auto">
+            <div class="text-gray-400 text-center py-3">아직 뽑은 티켓이 없습니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ZOOMED-IN SINGLE-TICKET REVEAL MODAL ==================== -->
+  <div id="revealModal" role="dialog" aria-modal="true" aria-labelledby="revealTicketLabel">
+    <div class="flex flex-col items-center gap-3.5 w-full max-w-3xl">
+      <!-- Header Info -->
+      <div class="text-center text-white">
+        <div id="revealTicketLabel" class="font-display font-black text-xl sm:text-2xl tracking-wide text-amber-300">
+          TICKET #01
+        </div>
+        <div id="revealInstructionText" class="text-xs sm:text-sm font-bold text-white/90 mt-0.5">
+          화살표를 오른쪽으로 50% 이상 밀거나 버튼을 눌러 열어주세요!
+        </div>
+      </div>
+
+      <!-- Zoomed Single Horizontal Ticket -->
+      <div id="zoomStage" class="zoom-ticket-stage">
+        <!-- Layer 1 (Bottom): Centered Prize Reveal Content with Soft Blur (<50%) -->
+        <div id="revealPrizeLayer" class="reveal-prize-layer">
+          <div class="relative flex flex-col items-center justify-center gap-2 w-full h-full">
+            <img id="revealPrizeImg" src="" alt="" class="hidden max-h-28 sm:max-h-36 w-auto rounded-xl object-cover border-2 border-amber-200 shadow-md" onerror="this.classList.add('hidden')" />
+            <div id="revealRankBadge" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center font-display font-black text-3xl sm:text-4xl text-white shadow-lg border-4 border-white">
+              A상
+            </div>
+            <div class="text-[11px] font-black text-orange-500 uppercase tracking-widest mt-0.5">🎄 MERRY CHRISTMAS · 당첨 경품</div>
+            <div id="revealPrizeName" class="text-xl sm:text-2xl font-black text-gray-900 leading-snug break-keep px-4">
+              경품 이름
+            </div>
+            <div id="revealSubMessage" class="text-xs sm:text-sm font-bold text-amber-600">
+              당첨을 축하합니다!
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer 2 (Top): Peelable Orange Ichiban Kuji Ticket Cover -->
+        <div id="zoomCover" class="zoom-cover">
+          <div class="w-[22%] bg-white border-r-2 border-dashed border-orange-400 flex flex-col items-center justify-center p-2 shrink-0">
+            <span class="text-[10px] font-black text-orange-500 tracking-widest">NO.</span>
+            <span id="zoomCoverNum" class="font-display font-black text-3xl sm:text-4xl text-gray-900">01</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center gap-2 relative p-4">
+            <div class="ribbon-corner" style="width: 28px; height: 28px;"></div>
+            <!-- Black-diamond logo -->
+            <svg width="86" height="86" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="44" width="112" height="112" rx="10" transform="rotate(45 100 100)" fill="#22191D" />
+              <polygon points="36,108 164,108 144,132 56,132" fill="#FFFFFF" />
+              <polygon points="56,132 144,132 100,174" fill="#FFFFFF" />
+              <text x="100" y="125.5" text-anchor="middle" fill="#22191D" font-family="'Outfit', 'Noto Sans KR', sans-serif" font-weight="900" font-size="14.5" letter-spacing="1.8">ichibankuji</text>
+              <path d="M58 134 C82 142, 100 143, 121 140 C114 150, 111 160, 114 166 C94 158, 72 147, 58 134 Z" fill="#DC2626" stroke="#22191D" stroke-width="4" stroke-linejoin="round" />
+              <rect x="20" y="66" width="160" height="40" rx="6" fill="#22191D" />
+              <text x="100" y="96" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="32" letter-spacing="2">一番くじ</text>
+            </svg>
+            <div class="text-white font-black text-xs sm:text-sm tracking-wide drop-shadow">
+              오른쪽으로 밀어서 뜯기 ▶
+            </div>
+            <div class="mini-barcode" style="width: 56%; height: 11px; background-color: rgba(255,255,255,0.85); padding: 2px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Drag Track ('밀어서 뜯기 ▶') -->
+      <div id="zoomDragTrack" class="drag-track">
+        <div id="zoomDragFill" class="drag-fill"></div>
+        <span id="zoomDragLabel" class="relative z-[2] font-black text-sm text-white tracking-wide pointer-events-none">
+          밀어서 뜯기 ▶
+        </span>
+        <div id="zoomDragHandle" class="drag-handle" aria-label="오른쪽으로 밀어서 티켓 뜯기">
+          ▶
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center justify-center gap-3 w-full">
+        <button id="instantOpenBtn" type="button" onclick="completePeelReveal()" class="btn-gold px-6 py-2.5 rounded-full font-black text-sm">
+          티켓 열기 (Open Ticket)
+        </button>
+        <button id="revealCloseBtn" type="button" onclick="closeRevealModal()" class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm transition">
+          닫기 (나중에 열기)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN SETTINGS MODAL ==================== -->
+  <div id="adminModal" role="dialog" aria-modal="true" aria-label="관리자 설정">
+    <div class="bg-white w-full max-w-3xl max-h-[88dvh] rounded-2xl border-2 border-amber-300 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-orange-50 border-b border-orange-200 flex items-center justify-between shrink-0">
+        <h2 class="font-black text-base sm:text-lg text-gray-900">⚙️ 관리자 설정 (경품 및 보드판 편집)</h2>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-white border border-gray-200 font-bold text-gray-600 hover:bg-gray-100">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-black text-gray-700 mb-1">이벤트 제목</label>
+            <input id="adminTitleInput" type="text" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-black text-gray-700 mb-1">👑 라스트원상 경품명</label>
+            <input id="adminLastOneInput" type="text" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm font-bold focus:outline-none focus:border-orange-500" />
+          </div>
+        </div>
+
+        <div class="border-t border-gray-200 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-black text-gray-700">경품 목록 (현재 총 <span id="adminTotalTickets" class="text-kuji-orangeDeep">48</span>장)</div>
+            <button type="button" onclick="addAdminPrizeRow()" class="px-3 py-1 rounded-full bg-orange-100 text-kuji-orangeDeep text-xs font-black hover:bg-orange-200">
+              + 등급 추가
+            </button>
+          </div>
+          <div id="adminPrizeList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="promptResetBoard()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs">
+          ↺ 새 판 리셋 (섞기)
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-xs">
+            취소
+          </button>
+          <button type="button" onclick="saveAdminSettings()" class="px-5 py-2 rounded-xl bg-kuji-orange hover:bg-kuji-orangeDeep text-white font-black text-xs shadow">
+            저장 및 보드판 생성
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-PAGE CONFIRM MODAL (NO alert/confirm) ==================== -->
+  <div id="confirmModal">
+    <div class="bg-white rounded-2xl border-2 border-amber-300 shadow-2xl p-5 w-full max-w-sm text-center">
+      <div id="confirmText" class="font-black text-sm text-gray-800 mb-4 leading-relaxed">정말 새 판으로 리셋할까요?</div>
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs">취소</button>
+        <button id="confirmOkBtn" type="button" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ichiban_kuji_xmas_v3";
+
+      const DEFAULT_CONFIG = {
+        title: "선물 쿠지",
+        lastOnePrize: "로맨틱 풀패키지",
+        prizes: [
+          { id: "pA", rank: "A상", name: "특상 - 커플 특별 선물", count: 2, color: "#DC2626", img: "" },
+          { id: "pB", rank: "B상", name: "스페셜 데이트권", count: 2, color: "#EA580C", img: "" },
+          { id: "pC", rank: "C상", name: "호텔 디너 & 꽃다발", count: 2, color: "#D97706", img: "" },
+          { id: "pD", rank: "D상", name: "수제 크리스마스 케이크", count: 3, color: "#15803D", img: "" },
+          { id: "pE", rank: "E상", name: "카페 투어 데이트", count: 5, color: "#0284C7", img: "" },
+          { id: "pF", rank: "F상", name: "커플 영화 예매권", count: 6, color: "#7C3AED", img: "" },
+          { id: "pG", rank: "G상", name: "귀여운 커플 아이템", count: 10, color: "#DB2777", img: "" },
+          { id: "pH", rank: "H상", name: "달콤한 디저트 교환권", count: 18, color: "#475569", img: "" }
+        ]
+      };
+
+      let state = {
+        config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+        tickets: [],
+        history: [],
+        lastOneWinner: false
+      };
+
+      let activeTicketIndex = null;
+      let peelCompleted = false;
+      let adminDraftPrizes = [];
+
+      // Drag state
+      let isDragging = false;
+      let activePointerId = null;
+      let dragStartX = 0;
+      let dragCurrentX = 0;
+      let dragMaxX = 1;
+
+      // ---------- Utility ----------
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        const txt = document.getElementById("toastText");
+        txt.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("저장 공간이 부족합니다. 사진 크기를 줄여주세요.");
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.config && Array.isArray(parsed.tickets) && parsed.tickets.length > 0) {
+              state = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("Load state fallback:", err);
+        }
+        buildNewBoard();
+      }
+
+      function buildNewBoard() {
+        const pool = [];
+        state.config.prizes.forEach((p) => {
+          const qty = Math.max(0, parseInt(p.count, 10) || 0);
+          for (let i = 0; i < qty; i++) {
+            pool.push({ prizeId: p.id, rank: p.rank, name: p.name, color: p.color, img: p.img || "" });
+          }
+        });
+        const shuffled = shuffle(pool);
+        state.tickets = shuffled.map((item, idx) => ({
+          num: idx + 1,
+          opened: false,
+          prizeId: item.prizeId,
+          rank: item.rank,
+          name: item.name,
+          color: item.color,
+          img: item.img
+        }));
+        state.history = [];
+        state.lastOneWinner = false;
+        saveState();
+      }
+
+      // ---------- Rendering ----------
+      function renderAll() {
+        document.getElementById("headerTitle").textContent = state.config.title || "선물 쿠지";
+        const total = state.tickets.length;
+        const openedCount = state.tickets.filter((t) => t.opened).length;
+        const remaining = total - openedCount;
+
+        document.getElementById("remCountHeader").textContent = remaining;
+        document.getElementById("totCountHeader").textContent = total;
+        document.getElementById("drawerCollectedCount").textContent = openedCount;
+        document.getElementById("drawerLastOneName").textContent = state.config.lastOnePrize || "라스트원상";
+        document.getElementById("drawerLastOneStatus").textContent = state.lastOneWinner ? "당첨 완료!" : "대기 중";
+        document.getElementById("randomDrawBtn").disabled = remaining === 0;
+
+        renderBoardGrid();
+        renderDrawerContent();
+      }
+
+      function renderBoardGrid() {
+        const grid = document.getElementById("ticketBoardGrid");
+        grid.innerHTML = "";
+
+        state.tickets.forEach((ticket, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", ticket.opened ? `${ticket.num}번 개봉됨 ${ticket.rank}` : `${ticket.num}번 티켓 선택`);
+          btn.onclick = () => handleTicketClick(idx);
+
+          if (ticket.opened) {
+            btn.className = "ticket-opened-h";
+            btn.innerHTML = `
+              <span class="absolute top-1 left-1.5 text-[10px] font-display font-bold text-slate-400">${String(ticket.num).padStart(2, "0")}</span>
+              <span class="font-display font-black text-base sm:text-xl text-amber-300 tracking-wide">${ticket.rank}</span>
+            `;
+          } else {
+            btn.className = "ticket-stub-h";
+            btn.innerHTML = `
+              <div class="ticket-left-stub">
+                <span class="font-display font-black text-sm sm:text-base text-gray-900">${String(ticket.num).padStart(2, "0")}</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center justify-center relative px-1 py-0.5 min-w-0">
+                <div class="ribbon-corner"></div>
+                <svg width="34" height="34" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                  <rect x="44" y="44" width="112" height="112" rx="10" transform="rotate(45 100 100)" fill="#22191D" />
+                  <polygon points="36,108 164,108 144,132 56,132" fill="#FFFFFF" />
+                  <polygon points="56,132 144,132 100,174" fill="#FFFFFF" />
+                  <path d="M58 134 C82 142, 100 143, 121 140 C114 150, 111 160, 114 166 C94 158, 72 147, 58 134 Z" fill="#DC2626" stroke="#22191D" stroke-width="4" stroke-linejoin="round" />
+                  <rect x="20" y="66" width="160" height="40" rx="6" fill="#22191D" />
+                  <text x="100" y="96" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="32" letter-spacing="2">一番くじ</text>
+                </svg>
+                <div class="mini-barcode mt-0.5 bg-white/85"></div>
+                <span class="snowflake-wm" aria-hidden="true">❄</span>
+              </div>
+            `;
+          }
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderDrawerContent() {
+        const statusGrid = document.getElementById("prizeStatusGrid");
+        statusGrid.innerHTML = "";
+
+        state.config.prizes.forEach((p) => {
+          const totalQty = state.tickets.filter((t) => t.prizeId === p.id).length;
+          const remQty = state.tickets.filter((t) => t.prizeId === p.id && !t.opened).length;
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-xl border border-orange-100 px-2.5 py-2 flex items-center justify-between gap-2 shadow-sm";
+          card.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black text-white shrink-0" style="background:${p.color}">${p.rank}</span>
+              <span class="text-[11px] font-bold text-gray-800 truncate">${p.name}</span>
+            </div>
+            <span class="font-display font-black text-xs shrink-0 ${remQty === 0 ? "text-gray-400" : "text-gray-900"}">${remQty}/${totalQty}</span>
+          `;
+          statusGrid.appendChild(card);
+        });
+
+        const historyCount = document.getElementById("historyCount");
+        const historyList = document.getElementById("historyList");
+        historyCount.textContent = state.history.length;
+
+        if (state.history.length === 0) {
+          historyList.innerHTML = `<div class="text-gray-400 text-center py-4">아직 뽑은 티켓이 없습니다.</div>`;
+        } else {
+          historyList.innerHTML = state.history
+            .slice()
+            .reverse()
+            .map(
+              (h) => `
+              <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-orange-50/70">
+                <span class="font-display font-black text-gray-500">#${String(h.num).padStart(2, "0")}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black text-white" style="background:${h.color}">${h.rank}</span>
+                <span class="flex-1 truncate font-bold text-gray-800">${h.name}</span>
+              </div>
+            `
+            )
+            .join("");
+        }
+      }
+
+      // ---------- Global Handlers ----------
+      window.toggleDrawer = function () {
+        const drawer = document.getElementById("bottomDrawer");
+        const arrow = document.getElementById("drawerToggleArrow");
+        const label = document.getElementById("drawerToggleLabel");
+        const isOpen = drawer.classList.toggle("is-open");
+        arrow.textContent = isOpen ? "▼" : "▲";
+        label.textContent = isOpen ? "경품 현황 접기" : "경품 현황 보기";
+      };
+
+      window.handleRandomDraw = function () {
+        const unopenedIndices = state.tickets
+          .map((t, i) => (!t.opened ? i : -1))
+          .filter((i) => i !== -1);
+        if (unopenedIndices.length === 0) {
+          showToast("모든 티켓을 다 뽑았습니다!");
+          return;
+        }
+        const pickIdx = unopenedIndices[Math.floor(Math.random() * unopenedIndices.length)];
+        handleTicketClick(pickIdx);
+      };
+
+      window.handleTicketClick = function (idx) {
+        const ticket = state.tickets[idx];
+        if (!ticket) return;
+
+        // Track active ticket and open state so slide-to-peel & instant open complete cleanly
+        activeTicketIndex = idx;
+        peelCompleted = ticket.opened;
+
+        // Populate centered prize content underneath (softly blurred until >= 50%)
+        document.getElementById("revealTicketLabel").textContent = `TICKET #${String(ticket.num).padStart(2, "0")}`;
+        document.getElementById("zoomCoverNum").textContent = String(ticket.num).padStart(2, "0");
+
+        const imgEl = document.getElementById("revealPrizeImg");
+        const badgeEl = document.getElementById("revealRankBadge");
+
+        badgeEl.style.backgroundColor = ticket.color || "#FF6B00";
+        badgeEl.textContent = ticket.rank;
+
+        if (ticket.img) {
+          imgEl.src = ticket.img;
+          imgEl.classList.remove("hidden");
+        } else {
+          imgEl.src = "";
+          imgEl.classList.add("hidden");
+        }
+
+        document.getElementById("revealPrizeName").textContent = ticket.name;
+        document.getElementById("revealSubMessage").textContent = "당첨을 축하합니다!";
+
+        resetRevealUI(ticket.opened);
+        document.getElementById("revealModal").style.display = "flex";
+      };
+
+      function resetRevealUI(alreadyOpened) {
+        const cover = document.getElementById("zoomCover");
+        const prizeLayer = document.getElementById("revealPrizeLayer");
+        const track = document.getElementById("zoomDragTrack");
+        const fill = document.getElementById("zoomDragFill");
+        const handle = document.getElementById("zoomDragHandle");
+        const label = document.getElementById("zoomDragLabel");
+        const instantBtn = document.getElementById("instantOpenBtn");
+        const closeBtn = document.getElementById("revealCloseBtn");
+        const instruction = document.getElementById("revealInstructionText");
+
+        cover.classList.remove("is-dragging", "is-peeled");
+        prizeLayer.classList.remove("is-clear");
+        track.classList.remove("is-peeled");
+        fill.classList.remove("is-dragging");
+        handle.classList.remove("is-dragging");
+
+        cover.style.transform = "translateX(0px)";
+        cover.style.clipPath = "inset(0 0 0 0)";
+        cover.style.webkitClipPath = "inset(0 0 0 0)";
+        cover.style.opacity = "1";
+        cover.style.visibility = "visible";
+        cover.style.display = "flex";
+        prizeLayer.style.filter = "blur(8px)";
+        prizeLayer.style.webkitFilter = "blur(8px)";
+        fill.style.width = "0%";
+        handle.style.transform = "translate(0px, -50%)";
+        handle.style.opacity = "1";
+        label.textContent = "밀어서 뜯기 ▶";
+
+        if (alreadyOpened) {
+          cover.classList.add("is-peeled");
+          cover.style.clipPath = "inset(0 0 0 100%)";
+          cover.style.webkitClipPath = "inset(0 0 0 100%)";
+          cover.style.transform = "translateX(108%)";
+          cover.style.opacity = "0";
+          cover.style.visibility = "hidden";
+          prizeLayer.classList.add("is-clear");
+          prizeLayer.style.filter = "blur(0px)";
+          prizeLayer.style.webkitFilter = "blur(0px)";
+          track.classList.add("is-peeled");
+          handle.style.opacity = "0";
+          handle.style.pointerEvents = "none";
+          track.style.pointerEvents = "none";
+          instantBtn.classList.add("hidden");
+          closeBtn.textContent = "확인 / 닫기";
+          instruction.textContent = "이미 확인한 티켓입니다.";
+        } else {
+          handle.style.pointerEvents = "auto";
+          track.style.pointerEvents = "auto";
+          instantBtn.classList.remove("hidden");
+          closeBtn.textContent = "닫기 (나중에 열기)";
+          instruction.textContent = "화살표를 오른쪽으로 50% 이상 밀거나 버튼을 눌러 열어주세요!";
+        }
+      }
+
+      window.completePeelReveal = function () {
+        if (activeTicketIndex === null) return;
+        const ticket = state.tickets[activeTicketIndex];
+        if (!ticket) return;
+
+        peelCompleted = true;
+        const cover = document.getElementById("zoomCover");
+        const prizeLayer = document.getElementById("revealPrizeLayer");
+        const track = document.getElementById("zoomDragTrack");
+        const fill = document.getElementById("zoomDragFill");
+        const handle = document.getElementById("zoomDragHandle");
+
+        cover.classList.remove("is-dragging");
+        fill.classList.remove("is-dragging");
+        handle.classList.remove("is-dragging");
+        cover.classList.add("is-peeled");
+        cover.style.clipPath = "inset(0 0 0 100%)";
+        cover.style.webkitClipPath = "inset(0 0 0 100%)";
+        cover.style.transform = "translateX(108%)";
+        cover.style.opacity = "0";
+        cover.style.visibility = "hidden";
+        prizeLayer.classList.add("is-clear");
+        prizeLayer.style.filter = "blur(0px)";
+        prizeLayer.style.webkitFilter = "blur(0px)";
+        track.classList.add("is-peeled");
+        fill.style.width = "100%";
+        handle.style.opacity = "0";
+        handle.style.pointerEvents = "none";
+        track.style.pointerEvents = "none";
+
+        document.getElementById("zoomDragLabel").textContent = "개봉 완료! 🎉";
+        document.getElementById("instantOpenBtn").classList.add("hidden");
+        document.getElementById("revealCloseBtn").textContent = "확인 / 닫기";
+        document.getElementById("revealInstructionText").textContent = `축하합니다! ${ticket.rank} 당첨!`;
+
+        if (!ticket.opened) {
+          ticket.opened = true;
+          state.history.push({
+            num: ticket.num,
+            rank: ticket.rank,
+            name: ticket.name,
+            color: ticket.color
+          });
+
+          const remaining = state.tickets.filter((t) => !t.opened).length;
+          if (remaining === 0) {
+            state.lastOneWinner = true;
+            document.getElementById("revealSubMessage").textContent = `👑 마지막 티켓! 라스트원상 [${state.config.lastOnePrize}] 함께 당첨!`;
+          }
+
+          saveState();
+          renderAll();
+          fireConfetti();
+        }
+      };
+
+      window.closeRevealModal = function () {
+        document.getElementById("revealModal").style.display = "none";
+        activeTicketIndex = null;
+      };
+
+      // ---------- Slide-to-Peel Gesture (Pointer Events + Touch Fallback, 50% threshold) ----------
+      function setupDragGestures() {
+        const track = document.getElementById("zoomDragTrack");
+        const cover = document.getElementById("zoomCover");
+        const prizeLayer = document.getElementById("revealPrizeLayer");
+        const handle = document.getElementById("zoomDragHandle");
+        const fill = document.getElementById("zoomDragFill");
+        const dragLabel = document.getElementById("zoomDragLabel");
+        const instruction = document.getElementById("revealInstructionText");
+
+        function getMaxDistance(sourceEl) {
+          const rect = track.getBoundingClientRect();
+          if (sourceEl === cover) {
+            return Math.max(180, cover.getBoundingClientRect().width * 0.8);
+          }
+          return Math.max(140, rect.width - 56);
+        }
+
+        function applyProgress(deltaX) {
+          dragCurrentX = Math.max(0, Math.min(dragMaxX, deltaX));
+          const ratio = dragMaxX > 0 ? dragCurrentX / dragMaxX : 0;
+          const pct = Math.min(100, ratio * 100);
+
+          const trackMax = Math.max(1, track.getBoundingClientRect().width - 56);
+          handle.style.transform = `translate(${ratio * trackMax}px, -50%)`;
+          fill.style.width = `${pct}%`;
+
+          // Peel the orange cover left-to-right, showing the centered softly blurred prize underneath
+          cover.style.clipPath = `inset(0 0 0 ${pct}%)`;
+          cover.style.webkitClipPath = `inset(0 0 0 ${pct}%)`;
+          cover.style.transform = `translateX(${ratio * 24}px)`;
+
+          if (ratio >= 0.5) {
+            prizeLayer.style.filter = "blur(0px)";
+            prizeLayer.style.webkitFilter = "blur(0px)";
+            dragLabel.textContent = "공개 완료! 🎉";
+            completePeelReveal();
+          } else {
+            prizeLayer.style.filter = "blur(8px)";
+            prizeLayer.style.webkitFilter = "blur(8px)";
+            dragLabel.textContent = `밀어서 뜯기 ${Math.round(pct)}% ▶`;
+            instruction.textContent = "50% 이상 쭉쭉 오른쪽으로 밀어주세요!";
+          }
+        }
+
+        function startDrag(clientX, sourceEl) {
+          if (peelCompleted) return;
+          isDragging = true;
+          dragStartX = clientX;
+          dragMaxX = getMaxDistance(sourceEl);
+          cover.classList.add("is-dragging");
+          fill.classList.add("is-dragging");
+          handle.classList.add("is-dragging");
+        }
+
+        function moveDrag(clientX) {
+          if (!isDragging || peelCompleted) return;
+          applyProgress(clientX - dragStartX);
+        }
+
+        function resetDragPosition() {
+          cover.classList.remove("is-dragging");
+          fill.classList.remove("is-dragging");
+          handle.classList.remove("is-dragging");
+          cover.style.clipPath = "inset(0 0 0 0)";
+          cover.style.webkitClipPath = "inset(0 0 0 0)";
+          cover.style.transform = "translateX(0px)";
+          prizeLayer.style.filter = "blur(8px)";
+          prizeLayer.style.webkitFilter = "blur(8px)";
+          fill.style.width = "0%";
+          handle.style.transform = "translate(0px, -50%)";
+          dragLabel.textContent = "밀어서 뜯기 ▶";
+          instruction.textContent = "화살표를 오른쪽으로 50% 이상 밀거나 버튼을 눌러 열어주세요!";
+        }
+
+        function endDrag() {
+          if (!isDragging) return;
+          isDragging = false;
+          activePointerId = null;
+          const ratio = dragMaxX > 0 ? dragCurrentX / dragMaxX : 0;
+          if (ratio >= 0.5) {
+            completePeelReveal();
+          } else if (!peelCompleted) {
+            resetDragPosition();
+          }
+        }
+
+        [handle, track, cover].forEach((el) => {
+          // Pointer Events
+          el.addEventListener("pointerdown", (e) => {
+            if (peelCompleted) return;
+            activePointerId = e.pointerId;
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            startDrag(e.clientX, el);
+          });
+
+          // Touch Fallback for iPad Safari
+          el.addEventListener("touchstart", (e) => {
+            if (peelCompleted || !e.touches[0]) return;
+            e.preventDefault();
+            startDrag(e.touches[0].clientX, el);
+          }, { passive: false });
+        });
+
+        // Window-level move/up fallback so dragging outside the ticket never drops the drag
+        window.addEventListener("pointermove", (e) => {
+          if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+          moveDrag(e.clientX);
+        });
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+
+        window.addEventListener("touchmove", (e) => {
+          if (!isDragging || !e.touches[0]) return;
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX);
+        }, { passive: false });
+        window.addEventListener("touchend", endDrag, { passive: false });
+        window.addEventListener("touchcancel", endDrag, { passive: false });
+      }
+
+      // ---------- One-Time Confetti Burst ----------
+      function fireConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ["#DC2626", "#15803D", "#F59E0B", "#FF6B00", "#FFFFFF"];
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: canvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 12 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25
+        }));
+
+        let frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.32;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 110) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ---------- Admin Modal ----------
+      window.openAdminModal = function () {
+        document.getElementById("adminTitleInput").value = state.config.title;
+        document.getElementById("adminLastOneInput").value = state.config.lastOnePrize;
+        adminDraftPrizes = JSON.parse(JSON.stringify(state.config.prizes));
+        renderAdminPrizeRows();
+        document.getElementById("adminModal").style.display = "flex";
+      };
+
+      window.closeAdminModal = function () {
+        document.getElementById("adminModal").style.display = "none";
+      };
+
+      function updateAdminTotal() {
+        const sum = adminDraftPrizes.reduce((acc, p) => acc + Math.max(0, parseInt(p.count, 10) || 0), 0);
+        document.getElementById("adminTotalTickets").textContent = sum;
+      }
+
+      function renderAdminPrizeRows() {
+        const list = document.getElementById("adminPrizeList");
+        list.innerHTML = "";
+        adminDraftPrizes.forEach((p, idx) => {
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl bg-gray-50 border border-gray-200 grid grid-cols-12 gap-2 items-center";
+          row.innerHTML = `
+            <input type="text" value="${p.rank}" data-field="rank" data-idx="${idx}" placeholder="등급" class="col-span-2 px-2 py-1.5 rounded-lg border border-gray-300 text-xs font-black" />
+            <input type="text" value="${p.name}" data-field="name" data-idx="${idx}" placeholder="경품명" class="col-span-4 px-2 py-1.5 rounded-lg border border-gray-300 text-xs font-bold" />
+            <input type="number" min="0" value="${p.count}" data-field="count" data-idx="${idx}" class="col-span-2 px-2 py-1.5 rounded-lg border border-gray-300 text-xs font-black text-center" />
+            <input type="color" value="${p.color}" data-field="color" data-idx="${idx}" class="col-span-1 h-8 w-full rounded cursor-pointer border-0" />
+            <label class="col-span-2 px-2 py-1.5 rounded-lg bg-white border border-gray-300 text-[10px] font-bold text-center cursor-pointer hover:bg-orange-50 truncate">
+              ${p.img ? "사진변경" : "사진첨부"}
+              <input type="file" accept="image/*" data-file-idx="${idx}" class="hidden" />
+            </label>
+            <button type="button" data-del-idx="${idx}" class="col-span-1 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs">✕</button>
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll("input[data-field]").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const i = parseInt(e.target.dataset.idx, 10);
+            const f = e.target.dataset.field;
+            adminDraftPrizes[i][f] = f === "count" ? Math.max(0, parseInt(e.target.value, 10) || 0) : e.target.value;
+            if (f === "count") updateAdminTotal();
+          });
+        });
+
+        list.querySelectorAll("input[data-file-idx]").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const i = parseInt(e.target.dataset.fileIdx, 10);
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              adminDraftPrizes[i].img = ev.target.result;
+              renderAdminPrizeRows();
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+
+        list.querySelectorAll("button[data-del-idx]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const i = parseInt(e.target.dataset.delIdx, 10);
+            adminDraftPrizes.splice(i, 1);
+            renderAdminPrizeRows();
+          });
+        });
+
+        updateAdminTotal();
+      }
+
+      window.addAdminPrizeRow = function () {
+        adminDraftPrizes.push({
+          id: "p" + Date.now(),
+          rank: "추가상",
+          name: "새 경품",
+          count: 1,
+          color: "#0F766E",
+          img: ""
+        });
+        renderAdminPrizeRows();
+      };
+
+      window.saveAdminSettings = function () {
+        const total = adminDraftPrizes.reduce((acc, p) => acc + Math.max(0, parseInt(p.count, 10) || 0), 0);
+        if (total <= 0) {
+          showToast("최소 1장 이상의 경품 수량을 설정해주세요.");
+          return;
+        }
+        state.config.title = document.getElementById("adminTitleInput").value.trim() || "선물 쿠지";
+        state.config.lastOnePrize = document.getElementById("adminLastOneInput").value.trim() || "라스트원상";
+        state.config.prizes = adminDraftPrizes;
+        buildNewBoard();
+        renderAll();
+        closeAdminModal();
+        showToast("저장 완료! 새 보드판이 생성되었습니다.");
+      };
+
+      // ---------- In-page Confirm Modal ----------
+      let pendingConfirmFn = null;
+      window.promptResetBoard = function () {
+        pendingConfirmFn = () => {
+          buildNewBoard();
+          renderAll();
+          closeAdminModal();
+          showToast("새 판으로 깔끔하게 리셋되었습니다!");
+        };
+        document.getElementById("confirmText").textContent = "현재 진행 기록을 지우고 새 판으로 다시 섞을까요?";
+        document.getElementById("confirmModal").style.display = "flex";
+      };
+
+      window.closeConfirmModal = function () {
+        document.getElementById("confirmModal").style.display = "none";
+        pendingConfirmFn = null;
+      };
+
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        if (typeof pendingConfirmFn === "function") pendingConfirmFn();
+        closeConfirmModal();
+      });
+
+      // ---------- Boot ----------
+      loadState();
+      setupDragGestures();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
